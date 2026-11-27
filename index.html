@@ -178,6 +178,9 @@ section{border-top:1px solid var(--line)}
 .grid-proj{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 .grid-proj > .proj{grid-column:span 2}
 .grid-proj > .proj-print{grid-column:span 3}
+.grid-proj > .proj.oculto{display:none}
+@media (min-width:961px){.grid-proj:has(> .oculto) > .proj:not(.proj-print):not(.oculto){grid-column:span 3}}
+@media (min-width:601px) and (max-width:960px){.grid-proj:has(> .oculto) > :last-child{grid-column:auto}}
 .proj{display:flex;flex-direction:column;border-radius:18px;background:var(--card);border:1px solid var(--line);overflow:hidden;text-decoration:none;color:var(--text);min-width:0;transition:border-color .25s,transform .35s var(--ease)}
 .proj:hover{border-color:var(--red-line);transform:translateY(-3px)}
 .tela{position:relative;aspect-ratio:16/10;background:#0b0b0b;border-bottom:1px solid var(--line);overflow:hidden}
@@ -543,7 +546,8 @@ footer .lg{width:96px}
             <span class="proj-ver">Ver site <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
           </div>
         </a>
-        <a class="proj cai" href="https://mkticasas.github.io/casinha-do-dignidade/" target="_blank" rel="noopener" style="--a:#E0567A">
+        <!-- Casinha do Dignidade oculta por enquanto: para voltar, remova a classe "oculto" -->
+        <a class="proj cai oculto" href="https://mkticasas.github.io/casinha-do-dignidade/" target="_blank" rel="noopener" style="--a:#E0567A">
           <div class="tela">
             <div class="barra"><i></i><i></i><i></i><span>Casinha do Dignidade</span></div>
             <div class="mock" aria-hidden="true"><b class="t1"></b><b class="t2"></b><b class="t3"></b><div class="frm"><b></b><b></b><b></b><b></b><b></b></div></div>
