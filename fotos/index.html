@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>iMarcas Fotos</title>
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="icone.svg">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -180,7 +180,7 @@ async function iniciarGaleria(tk){
   $app.innerHTML = `
     <div class="gwrap">
       <div class="ghead">
-        <div><div style="background:#0f0f11;display:inline-block;padding:8px 12px;border-radius:8px;margin-bottom:12px"><svg viewBox="0 0 150 40" style="height:22px;display:block" aria-label="iMarcas"><text x="0" y="33" font-family="system-ui,sans-serif" font-weight="800" font-size="34" fill="#fff">ı</text><path d="M2 2 L13 8 L2 14 Z" fill="#C52F43"/><text x="12" y="33" font-family="system-ui,sans-serif" font-weight="800" font-size="34" fill="#fff">Marcas</text></svg></div><p>${esc(CONFIG.TITULO)}</p><h2>Fotos de ${esc(data.nome)}</h2>
+        <div><img src="logo-claro.svg" alt="iMarcas" style="height:28px;display:block;margin-bottom:14px"><p>${esc(CONFIG.TITULO)}</p><h2>Fotos de ${esc(data.nome)}</h2>
         <p>${fotos.length} foto${fotos.length===1?'':'s'} em alta resolução</p></div>
         ${fotos.length ? `<button class="pri" id="zipBtn">Baixar todas (.zip)</button>` : ''}
       </div>
