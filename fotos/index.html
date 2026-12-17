@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>iMarcas Fotos</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root{
+    --bg:#fafafa; --card:#fff; --tx:#141414; --mut:#62626a; --ln:#e4dfdf;
+    --ac:#0f0f11; --acTx:#fff; --sel:#C52F43; --red:#C52F43; --ok:#16a34a; --err:#dc2626; --r:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.4}
+  button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 14px;background:var(--ln);color:var(--tx)}
+  button:hover{filter:brightness(.95)}
+  button.pri{background:var(--red);color:#fff}
+  button.dan{background:#fee2e2;color:var(--err)}
+  button.sm{padding:6px 10px;font-size:13px}
+  button:disabled{opacity:.5;cursor:default}
+  input,select{font:inherit;padding:9px 12px;border:1px solid var(--ln);border-radius:8px;background:#fff;color:var(--tx);width:100%}
+  .hide{display:none!important}
+
+  /* Header */
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#0f0f11;color:#fff;border-bottom:3px solid var(--red);position:sticky;top:0;z-index:20}
+  header h1{font-size:18px;font-weight:700}
+  header .sub{color:#a0a0a8;font-size:13px}
+  .logo{display:flex;align-items:center;gap:12px}.logo svg{height:28px;width:auto}
+  .foot{text-align:center;padding:26px 16px;color:var(--mut);font-size:13px}.foot a{color:var(--red);font-weight:600;text-decoration:none}
+
+  /* Login */
+  .login{max-width:360px;margin:12vh auto;background:var(--card);padding:28px;border-radius:var(--r);border:1px solid var(--ln);display:flex;flex-direction:column;gap:12px}
+  .login h2{font-size:20px}
+  .msg{color:var(--err);font-size:13px;min-height:18px}
+
+  /* Admin */
+  .adm{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 60px)}
+  aside{background:var(--card);border-right:1px solid var(--ln);padding:16px;display:flex;flex-direction:column;gap:12px}
+  aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+  .addp{display:flex;gap:6px}
+  .addp input{flex:1}
+  .flist{display:flex;flex-direction:column;gap:2px}
+  .fitem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer}
+  .fitem:hover{background:var(--bg)}
+  .fitem.on{background:var(--ac);color:var(--acTx)}
+  .fitem .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fitem .c{font-size:12px;opacity:.7}
+  .pacts{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 12px}
+  main{padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+  .drop{border:2px dashed #d6d3d1;border-radius:var(--r);padding:26px;text-align:center;color:var(--mut);background:var(--card);cursor:pointer;transition:.15s}
+  .drop.over{border-color:var(--red);background:#fdf2f4;color:var(--red)}
+  .drop b{color:var(--tx)}
+  .prog{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px}
+  .bar{height:6px;background:var(--ln);border-radius:9px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;width:0;background:var(--sel);transition:width .2s}
+  .tool{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tool h2{font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e7e5e4;cursor:pointer;user-select:none}
+  .ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .ph.sel{outline:3px solid var(--sel);outline-offset:-3px}
+  .ph .ck{position:absolute;top:7px;left:7px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);display:grid;place-items:center;color:#fff;font-size:13px}
+  .ph.sel .ck{background:var(--sel);border-color:var(--sel)}
+  .ph .tags{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;background:linear-gradient(transparent,rgba(0,0,0,.6));display:flex;gap:4px;flex-wrap:wrap}
+  .ph .tags span{font-size:11px;background:rgba(255,255,255,.9);color:#000;padding:1px 6px;border-radius:9px}
+  .empty{color:var(--mut);padding:40px;text-align:center;background:var(--card);border-radius:var(--r);border:1px solid var(--ln)}
+  .abar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ac);color:var(--acTx);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:30;max-width:calc(100vw - 24px)}
+  .abar select{width:auto;min-width:160px;padding:7px 10px}
+  .abar .cnt{font-weight:600;padding:0 6px}
+
+  /* Galeria */
+  .gwrap{max-width:1200px;margin:0 auto;padding:24px 16px 60px}
+  .ghead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .ghead h2{font-size:26px}
+  .ghead p{color:var(--mut)}
+  .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .gph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e7e5e4;cursor:zoom-in}
+  .gph img{width:100%;height:100%;object-fit:cover;display:block}
+  .gph .dl{position:absolute;right:8px;bottom:8px;opacity:0;transition:.15s;background:rgba(255,255,255,.95);padding:7px 11px;font-size:13px}
+  .gph:hover .dl{opacity:1}
+  @media (pointer:coarse){.gph .dl{display:none}}
+
+  /* Lightbox */
+  .lb{position:fixed;inset:0;background:rgba(10,10,10,.95);z-index:50;display:flex;flex-direction:column}
+  .lb .top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:#fff;gap:10px}
+  .lb .top span{font-size:13px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb .stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:0 8px}
+  .lb img{max-width:100%;max-height:100%;object-fit:contain}
+  .lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);color:#fff;font-size:22px;width:44px;height:44px;border-radius:50%;padding:0}
+  .lb .prev{left:10px}.lb .next{right:10px}
+  .lb .bot{padding:14px;display:flex;justify-content:center;gap:10px}
+  .lb .bot button{background:#fff;color:#000;padding:12px 22px;font-weight:600}
+
+  .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 16px;border-radius:10px;z-index:99;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+
+  @media (max-width:800px){
+    .adm{grid-template-columns:1fr}
+    aside{border-right:0;border-bottom:1px solid var(--ln)}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}
+    .ggrid{grid-template-columns:repeat(2,1fr);gap:6px}
+    .ghead h2{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast hide"></div>
+
+<script>
+/* =========================================================
+   CONFIGURAÇÃO — cole os dados do seu projeto Supabase
+   (Project Settings → API → Project URL e anon public key)
+   ========================================================= */
+const CONFIG = {
+  SUPABASE_URL: 'https://mqdhavyaeujufhlqdlfg.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_XIV_NV7aN__d3nhBbUpyrw_6F3AGjOf',
+  TITULO: 'iMarcas Fotos',
+  BUCKET: 'galeria-fotos',
+  ENTREGA_MAX: 2560,    // lado maior da foto de entrega (px)
+  ENTREGA_QUALIDADE: 0.85,
+  THUMB_MAX: 640,       // tamanho da miniatura (px) — o original nunca é alterado
+  UPLOADS_SIMULTANEOS: 3
+};
+
+/* ========================================================= */
+const $app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isMobile = matchMedia('(pointer:coarse)').matches;
+const fmtMB = b => b ? (b/1048576).toFixed(1).replace('.', ',') + ' MB' : '';
+document.title = CONFIG.TITULO;
+
+function toast(t, ms = 2400){
+  const el = document.getElementById('toast');
+  el.textContent = t; el.classList.remove('hide');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hide'), ms);
+}
+
+if (false) {
+  $app.innerHTML = `<div class="login"><h2>Falta configurar</h2><p>Abra o arquivo e preencha <b>SUPABASE_URL</b> e <b>SUPABASE_ANON_KEY</b> no bloco CONFIG.</p></div>`;
+  throw new Error('config');
+}
+
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+const pub = (path, downloadName) =>
+  sb.storage.from(CONFIG.BUCKET).getPublicUrl(path, downloadName ? { download: downloadName } : undefined).data.publicUrl;
+
+function salvarBlob(blob, nome){
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = u; a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+function baixarPorLink(f){
+  const a = document.createElement('a'); a.href = pub(f.original, f.nome); a.download = f.nome;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* =========================================================
+   ROTEAMENTO
+   ========================================================= */
+const token = new URLSearchParams(location.search).get('g');
+if (token) iniciarGaleria(token); else iniciarAdmin();
+
+/* =========================================================
+   GALERIA (o que a pessoa vê)
+   ========================================================= */
+async function iniciarGaleria(tk){
+  $app.innerHTML = `<div class="gwrap"><p style="color:var(--mut)">Carregando fotos…</p></div>`;
+  const { data, error } = await sb.rpc('galeria_publica', { p_token: tk });
+  if (error || !data) {
+    $app.innerHTML = `<div class="gwrap"><div class="empty">Link inválido ou expirado.</div></div>`;
+    return;
+  }
+  const fotos = data.fotos || [];
+  document.title = `Fotos de ${data.nome}`;
+  $app.innerHTML = `
+    <div class="gwrap">
+      <div class="ghead">
+        <div><div style="background:#0f0f11;display:inline-block;padding:8px 12px;border-radius:8px;margin-bottom:12px"><svg viewBox="0 0 150 40" style="height:22px;display:block" aria-label="iMarcas"><text x="0" y="33" font-family="system-ui,sans-serif" font-weight="800" font-size="34" fill="#fff">ı</text><path d="M2 2 L13 8 L2 14 Z" fill="#C52F43"/><text x="12" y="33" font-family="system-ui,sans-serif" font-weight="800" font-size="34" fill="#fff">Marcas</text></svg></div><p>${esc(CONFIG.TITULO)}</p><h2>Fotos de ${esc(data.nome)}</h2>
+        <p>${fotos.length} foto${fotos.length===1?'':'s'} em alta resolução</p></div>
+        ${fotos.length ? `<button class="pri" id="zipBtn">Baixar todas (.zip)</button>` : ''}
+      </div>
+      ${fotos.length ? `<div class="ggrid">${fotos.map((f,i)=>`
+        <div class="gph" data-i="${i}">
+          <img loading="lazy" src="${pub(f.thumb)}" alt="">
+          <button class="dl" data-dl="${i}">Baixar</button>
+        </div>`).join('')}</div>`
+      : `<div class="empty">Ainda não há fotos aqui.</div>`}
+      <footer class="foot">Site desenvolvido por <a href="../">iMarcas</a></footer>
+    </div>`;
+
+  $app.querySelectorAll('.gph').forEach(el => el.addEventListener('click', e => {
+    const dl = e.target.closest('[data-dl]');
+    if (dl) { e.stopPropagation(); baixarPorLink(fotos[+dl.dataset.dl]); return; }
+    abrirLightbox(fotos, +el.dataset.i);
+  }));
+
+  const zb = document.getElementById('zipBtn');
+  if (zb) zb.onclick = () => baixarZip(fotos, data.nome, zb);
+}
+
+async function baixarZip(fotos, nome, btn){
+  btn.disabled = true;
+  const zip = new JSZip(); const usados = {};
+  try{
+    for (let i = 0; i < fotos.length; i++){
+      btn.textContent = `Preparando ${i+1}/${fotos.length}…`;
+      const f = fotos[i];
+      const r = await fetch(pub(f.original)); if (!r.ok) throw new Error('falha');
+      let n = f.nome;
+      if (usados[n]) { const p = n.lastIndexOf('.'); n = p > 0 ? `${n.slice(0,p)} (${usados[n]})${n.slice(p)}` : `${n} (${usados[n]})`; }
+      usados[f.nome] = (usados[f.nome] || 0) + 1;
+      zip.file(n, await r.blob());
+    }
+    btn.textContent = 'Compactando…';
+    const blob = await zip.generateAsync({ type:'blob', compression:'STORE' });
+    salvarBlob(blob, `Fotos - ${nome}.zip`);
+  } catch(e){ toast('Erro ao gerar o .zip. Tente baixar uma por uma.'); }
+  btn.disabled = false; btn.textContent = 'Baixar todas (.zip)';
+}
+
+function abrirLightbox(fotos, idx){
+  const lb = document.createElement('div'); lb.className = 'lb';
+  lb.innerHTML = `
+    <div class="top"><span id="lbNome"></span><button class="sm" id="lbX">Fechar ✕</button></div>
+    <div class="stage">
+      <button class="nav prev" id="lbP">‹</button>
+      <img id="lbImg" alt="">
+      <button class="nav next" id="lbN">›</button>
+    </div>
+    <div class="bot"><button id="lbDl"></button></div>`;
+  document.body.appendChild(lb); document.body.style.overflow = 'hidden';
+  const img = lb.querySelector('#lbImg'), btn = lb.querySelector('#lbDl');
+  let blobPronto = null, atual = -1;
+
+  async function mostrar(i){
+    idx = (i + fotos.length) % fotos.length; const f = fotos[idx]; atual = idx; blobPronto = null;
+    lb.querySelector('#lbNome').textContent = `${idx+1}/${fotos.length} · ${f.nome} ${f.tamanho ? '· ' + fmtMB(f.tamanho) : ''}`;
+    img.src = pub(f.thumb);
+    const full = new Image(); full.onload = () => { if (atual === idx) img.src = full.src; }; full.src = pub(f.original);
+    // No celular: pré-carrega o arquivo para abrir a tela "Salvar imagem" do sistema (vai direto pra galeria)
+    if (isMobile && navigator.canShare) {
+      btn.textContent = 'Preparando…'; btn.disabled = true;
+      try{
+        const b = await (await fetch(pub(f.original))).blob();
+        if (atual !== idx) return;
+        const file = new File([b], f.nome, { type: b.type || 'image/jpeg' });
+        blobPronto = navigator.canShare({ files:[file] }) ? file : null;
+      }catch(e){ blobPronto = null; }
+      if (atual === idx){ btn.disabled = false; btn.textContent = blobPronto ? 'Salvar no celular' : 'Baixar foto'; }
+    } else { btn.disabled = false; btn.textContent = 'Baixar foto'; }
+  }
+  btn.onclick = async () => {
+    if (blobPronto) { try { await navigator.share({ files:[blobPronto] }); } catch(e){} }
+    else baixarPorLink(fotos[idx]);
+  };
+  const fechar = () => { lb.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', tecla); };
+  const tecla = e => { if (e.key==='Escape') fechar(); if (e.key==='ArrowLeft') mostrar(idx-1); if (e.key==='ArrowRight') mostrar(idx+1); };
+  document.addEventListener('keydown', tecla);
+  lb.querySelector('#lbX').onclick = fechar;
+  lb.querySelector('#lbP').onclick = () => mostrar(idx-1);
+  lb.querySelector('#lbN').onclick = () => mostrar(idx+1);
+  if (fotos.length < 2) lb.querySelectorAll('.nav').forEach(b => b.classList.add('hide'));
+  // swipe
+  let x0 = null;
+  lb.querySelector('.stage').addEventListener('touchstart', e => x0 = e.touches[0].clientX, {passive:true});
+  lb.querySelector('.stage').addEventListener('touchend', e => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) mostrar(idx + (dx < 0 ? 1 : -1));
+  });
+  mostrar(idx);
+}
+
+/* =========================================================
+   ADMIN (seu painel)
+   ========================================================= */
+const S = { pessoas:[], fotos:[], links:[], filtro:'todas', sel:new Set(), ultimo:null, enviando:false };
+
+async function iniciarAdmin(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return telaLogin();
+  const adm = await sb.rpc('galeria_is_admin');
+  if (!adm.data) { await sb.auth.signOut(); telaLogin(); lm.textContent = 'Este usuário não tem acesso ao painel de fotos.'; return; }
+  telaAdmin(); await carregar();
+}
+
+function telaLogin(){
+  $app.innerHTML = `
+    <form class="login" id="lf">
+      <h2>${esc(CONFIG.TITULO)}</h2>
+      <p style="color:var(--mut);font-size:14px">Acesso do administrador</p>
+      <input type="email" id="le" placeholder="E-mail" required autocomplete="username">
+      <input type="password" id="ls" placeholder="Senha" required autocomplete="current-password">
+      <button class="pri" type="submit">Entrar</button>
+      <div class="msg" id="lm"></div>
+    </form>`;
+  document.getElementById('lf').onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.auth.signInWithPassword({ email: le.value.trim(), password: ls.value });
+    if (error) { lm.textContent = 'E-mail ou senha incorretos.'; return; }
+    iniciarAdmin();
+  };
+}
+
+function telaAdmin(){
+  $app.innerHTML = `
+    <header>
+      <div class="logo"><img src="../assets/logo.svg" alt="iMarcas" style="height:26px;display:block"><div><h1>${esc(CONFIG.TITULO)}</h1><div class="sub" id="uso">Painel de envio</div></div></div>
+      <button class="sm" id="sair">Sair</button>
+    </header>
+    <div class="adm">
+      <aside>
+        <h3>Pessoas</h3>
+        <form class="addp" id="addp"><input id="np" placeholder="Nome da pessoa" required><button class="pri">+</button></form>
+        <div class="flist" id="flist"></div>
+      </aside>
+      <main>
+        <div class="drop" id="drop">
+          <b>Arraste as fotos da sessão aqui</b> ou clique para escolher
+          <div style="font-size:13px;margin-top:4px" id="dropHint"></div>
+          <input type="file" id="fi" accept="image/*" multiple class="hide">
+        </div>
+        <div class="prog hide" id="prog"><span id="progTx"></span><div class="bar"><i id="progBar"></i></div></div>
+        <div class="tool">
+          <h2 id="titulo"></h2>
+          <div style="display:flex;gap:6px">
+            <button class="sm" id="selAll">Selecionar todas</button>
+          </div>
+        </div>
+        <div id="gridWrap"></div>
+      </main>
+    </div>
+    <div class="abar hide" id="abar">
+      <span class="cnt" id="abCnt"></span>
+      <select id="abSel"></select>
+      <button class="sm pri" id="abAdd" style="background:#fff;color:#000">Marcar pessoa</button>
+      <button class="sm hide" id="abRem">Tirar desta pessoa</button>
+      <button class="sm dan" id="abDel">Excluir</button>
+      <button class="sm" id="abX">✕</button>
+    </div>`;
+
+  sair.onclick = async () => { await sb.auth.signOut(); telaLogin(); };
+  addp.onsubmit = async e => {
+    e.preventDefault(); const nome = np.value.trim(); if (!nome) return;
+    const { data, error } = await sb.from('galeria_pessoas').insert({ nome }).select().single();
+    if (error) return toast('Erro ao criar pessoa');
+    np.value = ''; S.pessoas.push(data); S.pessoas.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+    S.filtro = data.id; render(); toast(`${nome} criado(a). Agora arraste as fotos.`);
+  };
+
+  const dz = document.getElementById('drop');
+  dz.onclick = () => fi.click();
+  fi.onchange = () => { enviar(fi.files); fi.value = ''; };
+  ['dragenter','dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev==='drop' || !e.relatedTarget) dz.classList.remove('over'); }));
+  document.addEventListener('drop', e => { if (e.dataTransfer?.files?.length) enviar(e.dataTransfer.files); });
+
+  selAll.onclick = () => {
+    const vis = visiveis();
+    if (vis.every(f => S.sel.has(f.id))) vis.forEach(f => S.sel.delete(f.id)); else vis.forEach(f => S.sel.add(f.id));
+    render();
+  };
+  abX.onclick = () => { S.sel.clear(); render(); };
+  abAdd.onclick = marcar;
+  abRem.onclick = desmarcar;
+  abDel.onclick = excluirFotos;
+}
+
+async function carregar(){
+  const [p, f, l] = await Promise.all([
+    sb.from('galeria_pessoas').select('*').order('nome'),
+    sb.from('galeria_fotos').select('*').order('created_at', { ascending:false }).limit(5000),
+    sb.from('galeria_fotos_pessoas').select('*').limit(20000)
+  ]);
+  if (p.error || f.error || l.error) { toast('Erro ao carregar. Confira o setup do Supabase.'); return; }
+  S.pessoas = p.data; S.fotos = f.data; S.links = l.data;
+  render();
+}
+
+const pessoasDa = fid => S.links.filter(l => l.foto_id === fid).map(l => S.pessoas.find(p => p.id === l.pessoa_id)).filter(Boolean);
+const contaDe = pid => S.links.filter(l => l.pessoa_id === pid).length;
+const linkDe = p => `${location.origin}${location.pathname}?g=${p.token}`;
+function visiveis(){
+  if (S.filtro === 'todas') return S.fotos;
+  if (S.filtro === 'sem') { const com = new Set(S.links.map(l => l.foto_id)); return S.fotos.filter(f => !com.has(f.id)); }
+  const ids = new Set(S.links.filter(l => l.pessoa_id === S.filtro).map(l => l.foto_id));
+  return S.fotos.filter(f => ids.has(f.id));
+}
+
+function render(){
+  const pAtual = S.pessoas.find(p => p.id === S.filtro);
+  const semN = S.fotos.length - new Set(S.links.map(l => l.foto_id)).size;
+
+  // Sidebar
+  flist.innerHTML = `
+    <div class="fitem ${S.filtro==='todas'?'on':''}" data-f="todas"><span class="n">Todas as fotos</span><span class="c">${S.fotos.length}</span></div>
+    <div class="fitem ${S.filtro==='sem'?'on':''}" data-f="sem"><span class="n">Sem pessoa marcada</span><span class="c">${semN}</span></div>
+    <div style="height:8px"></div>
+    ${S.pessoas.map(p => `
+      <div class="fitem ${S.filtro===p.id?'on':''}" data-f="${p.id}"><span class="n">${esc(p.nome)}</span><span class="c">${contaDe(p.id)}</span></div>
+      ${S.filtro===p.id ? `<div class="pacts">
+        <button class="sm" data-act="copiar">Copiar link</button>
+        <button class="sm" data-act="zap">WhatsApp</button>
+        <button class="sm" data-act="abrir">Ver</button>
+        <button class="sm dan" data-act="apagar">Apagar</button>
+      </div>` : ''}`).join('')}
+    ${!S.pessoas.length ? `<p style="color:var(--mut);font-size:13px;padding:6px 10px">Cadastre as pessoas acima.</p>` : ''}`;
+  flist.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { S.filtro = el.dataset.f; S.sel.clear(); render(); });
+  flist.querySelectorAll('[data-act]').forEach(el => el.onclick = e => { e.stopPropagation(); acaoPessoa(el.dataset.act, pAtual); });
+
+  const mbTot = S.fotos.reduce((s,f)=>s+(f.tamanho||0),0)/1048576;
+  uso.textContent = `${S.fotos.length} fotos · ${mbTot.toFixed(0)} MB no ar`;
+  // Título e dica
+  titulo.textContent = pAtual ? pAtual.nome : (S.filtro === 'sem' ? 'Sem pessoa marcada' : 'Todas as fotos');
+  dropHint.textContent = pAtual ? `As fotos enviadas agora já vão para ${pAtual.nome}.` : 'Depois é só selecionar as fotos e marcar quem aparece.';
+
+  // Grid
+  const vis = visiveis();
+  gridWrap.innerHTML = vis.length ? `<div class="grid">${vis.map((f,i) => {
+    const ps = pessoasDa(f.id);
+    return `<div class="ph ${S.sel.has(f.id)?'sel':''}" data-i="${i}" title="${esc(f.nome_arquivo)}">
+      <img loading="lazy" src="${pub(f.path_thumb)}" alt="">
+      <div class="ck">${S.sel.has(f.id)?'✓':''}</div>
+      ${ps.length ? `<div class="tags">${ps.map(p=>`<span>${esc(p.nome.split(' ')[0])}</span>`).join('')}</div>` : ''}
+    </div>`;}).join('')}</div>`
+    : `<div class="empty">${S.filtro==='todas' ? 'Nenhuma foto ainda. Arraste as fotos acima.' : 'Nenhuma foto aqui.'}</div>`;
+
+  gridWrap.querySelectorAll('.ph').forEach(el => el.onclick = e => {
+    const i = +el.dataset.i, f = vis[i];
+    if (e.shiftKey && S.ultimo !== null) {
+      const [a,b] = [Math.min(S.ultimo,i), Math.max(S.ultimo,i)];
+      for (let k=a; k<=b; k++) S.sel.add(vis[k].id);
+    } else { S.sel.has(f.id) ? S.sel.delete(f.id) : S.sel.add(f.id); }
+    S.ultimo = i; render();
+  });
+  selAll.textContent = vis.length && vis.every(f => S.sel.has(f.id)) ? 'Limpar seleção' : 'Selecionar todas';
+
+  // Barra de ações
+  abar.classList.toggle('hide', S.sel.size === 0);
+  abCnt.textContent = `${S.sel.size} selecionada${S.sel.size===1?'':'s'}`;
+  const prev = abSel.value;
+  abSel.innerHTML = S.pessoas.length ? S.pessoas.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('') : `<option value="">Cadastre uma pessoa</option>`;
+  if (prev && S.pessoas.some(p => p.id === prev)) abSel.value = prev;
+  else if (pAtual) abSel.value = pAtual.id;
+  abRem.classList.toggle('hide', !pAtual);
+  if (pAtual) abRem.textContent = `Tirar de ${pAtual.nome.split(' ')[0]}`;
+}
+
+async function acaoPessoa(act, p){
+  if (!p) return;
+  const link = linkDe(p);
+  if (act === 'copiar') { await navigator.clipboard.writeText(link); toast('Link copiado'); }
+  if (act === 'abrir') window.open(link, '_blank');
+  if (act === 'zap') window.open(`https://wa.me/?text=${encodeURIComponent(`Oi, ${p.nome.split(' ')[0]}! Suas fotos estão aqui, em qualidade original: ${link}`)}`, '_blank');
+  if (act === 'apagar') {
+    if (!confirm(`Apagar "${p.nome}"? As fotos continuam no sistema, só perdem a marcação dessa pessoa e o link para de funcionar.`)) return;
+    const { error } = await sb.from('galeria_pessoas').delete().eq('id', p.id);
+    if (error) return toast('Erro ao apagar');
+    S.pessoas = S.pessoas.filter(x => x.id !== p.id); S.links = S.links.filter(l => l.pessoa_id !== p.id);
+    S.filtro = 'todas'; render(); toast('Pessoa apagada');
+  }
+}
+
+async function marcar(){
+  const pid = abSel.value; if (!pid) return toast('Cadastre uma pessoa primeiro');
+  const rows = [...S.sel].map(foto_id => ({ foto_id, pessoa_id: pid }));
+  const { error } = await sb.from('galeria_fotos_pessoas').upsert(rows, { onConflict:'foto_id,pessoa_id', ignoreDuplicates:true });
+  if (error) return toast('Erro ao marcar');
+  rows.forEach(r => { if (!S.links.some(l => l.foto_id===r.foto_id && l.pessoa_id===r.pessoa_id)) S.links.push(r); });
+  const nome = S.pessoas.find(p => p.id === pid)?.nome;
+  toast(`${rows.length} foto${rows.length===1?'':'s'} marcada${rows.length===1?'':'s'} para ${nome}`);
+  S.sel.clear(); render();
+}
+
+async function desmarcar(){
+  const pid = S.filtro, ids = [...S.sel];
+  const { error } = await sb.from('galeria_fotos_pessoas').delete().eq('pessoa_id', pid).in('foto_id', ids);
+  if (error) return toast('Erro ao remover');
+  S.links = S.links.filter(l => !(l.pessoa_id === pid && ids.includes(l.foto_id)));
+  S.sel.clear(); render(); toast('Removidas desta pessoa');
+}
+
+async function excluirFotos(){
+  const ids = [...S.sel];
+  if (!confirm(`Excluir ${ids.length} foto${ids.length===1?'':'s'} de vez? Isso apaga o arquivo original e não dá para desfazer.`)) return;
+  const fotos = S.fotos.filter(f => ids.includes(f.id));
+  const paths = [...new Set(fotos.flatMap(f => [f.path_original, f.path_thumb]))];
+  const st = await sb.storage.from(CONFIG.BUCKET).remove(paths);
+  if (st.error) return toast('Erro ao apagar arquivos');
+  const { error } = await sb.from('galeria_fotos').delete().in('id', ids);
+  if (error) return toast('Erro ao apagar registros');
+  S.fotos = S.fotos.filter(f => !ids.includes(f.id)); S.links = S.links.filter(l => !ids.includes(l.foto_id));
+  S.sel.clear(); render(); toast('Fotos excluídas');
+}
+
+/* ---------- Upload ---------- */
+async function redimensionar(file, max, q){
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close && bmp.close();
+  return new Promise((r, j) => c.toBlob(b => b ? r(b) : j(new Error('falha ao converter')), 'image/jpeg', q));
+}
+
+async function enviar(lista){
+  if (S.enviando) return toast('Aguarde o envio atual terminar');
+  const files = [...lista].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|tiff?)$/i.test(f.name));
+  if (!files.length) return toast('Nenhuma imagem encontrada');
+  S.enviando = true;
+  const alvo = !['todas','sem'].includes(S.filtro) ? S.filtro : null;
+  let feitos = 0, erros = 0;
+  prog.classList.remove('hide');
+  const atualiza = () => { progTx.textContent = `Enviando ${feitos}/${files.length}${erros ? ` · ${erros} com erro` : ''}`; progBar.style.width = (feitos/files.length*100) + '%'; };
+  atualiza();
+
+  const fila = [...files];
+  async function worker(){
+    while (fila.length){
+      const file = fila.shift();
+      try{
+        const id = crypto.randomUUID();
+        const po = `${id}/foto.jpg`, pt = `${id}/thumb.jpg`;
+        const entrega = await redimensionar(file, CONFIG.ENTREGA_MAX, CONFIG.ENTREGA_QUALIDADE);
+        let thumb = null; try { thumb = await redimensionar(file, CONFIG.THUMB_MAX, 0.8); } catch(e){}
+        const u1 = await sb.storage.from(CONFIG.BUCKET).upload(po, entrega, { contentType:'image/jpeg', cacheControl:'31536000' });
+        if (u1.error) throw u1.error;
+        if (thumb) { const u2 = await sb.storage.from(CONFIG.BUCKET).upload(pt, thumb, { contentType:'image/jpeg', cacheControl:'31536000' }); if (u2.error) thumb = null; }
+        const { data, error } = await sb.from('galeria_fotos').insert({ id, path_original: po, path_thumb: thumb ? pt : po, nome_arquivo: file.name.replace(/\.[^.]+$/, '') + '.jpg', tamanho: entrega.size }).select().single();
+        if (error) throw error;
+        S.fotos.unshift(data);
+        if (alvo) { const r = await sb.from('galeria_fotos_pessoas').insert({ foto_id:id, pessoa_id:alvo }); if (!r.error) S.links.push({ foto_id:id, pessoa_id:alvo }); }
+      } catch(e){ erros++; console.error(file.name, e); }
+      feitos++; atualiza();
+    }
+  }
+  await Promise.all(Array.from({ length: CONFIG.UPLOADS_SIMULTANEOS }, worker));
+  S.enviando = false;
+  progTx.textContent = `Pronto: ${feitos - erros} enviada${feitos-erros===1?'':'s'}${erros ? ` · ${erros} com erro (veja o console)` : ''}`;
+  setTimeout(() => prog.classList.add('hide'), 4000);
+  render();
+}
+</script>
+</body>
+</html>
