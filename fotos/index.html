@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0d">
 <meta name="robots" content="noindex, nofollow">
 <title>iMarcas Fotos</title>
 <link rel="icon" type="image/svg+xml" href="icone.svg">
@@ -11,22 +12,23 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
   :root{
-    --bg:#fafafa; --card:#fff; --tx:#141414; --mut:#62626a; --ln:#e4dfdf;
-    --ac:#0f0f11; --acTx:#fff; --sel:#C52F43; --red:#C52F43; --ok:#16a34a; --err:#dc2626; --r:12px;
+    --bg:#0b0b0d; --card:#16161a; --tx:#f2f2f2; --mut:#9a9aa3; --ln:#2a2a31;
+    --ac:#1f1f25; --acTx:#fff; --sel:#C52F43; --red:#C52F43; --ok:#16a34a; --err:#dc2626; --r:12px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  html{color-scheme:dark}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.4}
   button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 14px;background:var(--ln);color:var(--tx)}
   button:hover{filter:brightness(.95)}
   button.pri{background:var(--red);color:#fff}
-  button.dan{background:#fee2e2;color:var(--err)}
+  button.dan{background:#3a1519;color:#ff8a96}
   button.sm{padding:6px 10px;font-size:13px}
   button:disabled{opacity:.5;cursor:default}
-  input,select{font:inherit;padding:9px 12px;border:1px solid var(--ln);border-radius:8px;background:#fff;color:var(--tx);width:100%}
+  input,select{font:inherit;padding:9px 12px;border:1px solid var(--ln);border-radius:8px;background:#101013;color:var(--tx);width:100%}
   .hide{display:none!important}
 
   /* Header */
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#0f0f11;color:#fff;border-bottom:3px solid var(--red);position:sticky;top:0;z-index:20}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#0b0b0d;color:#fff;border-bottom:3px solid var(--red);position:sticky;top:0;z-index:20}
   header h1{font-size:18px;font-weight:700}
   header .sub{color:#a0a0a8;font-size:13px}
   .logo{display:flex;align-items:center;gap:12px}.logo svg{height:28px;width:auto}
@@ -46,13 +48,13 @@
   .flist{display:flex;flex-direction:column;gap:2px}
   .fitem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer}
   .fitem:hover{background:var(--bg)}
-  .fitem.on{background:var(--ac);color:var(--acTx)}
+  .fitem.on{background:var(--red);color:#fff}
   .fitem .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .fitem .c{font-size:12px;opacity:.7}
   .pacts{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 12px}
   main{padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
-  .drop{border:2px dashed #d6d3d1;border-radius:var(--r);padding:26px;text-align:center;color:var(--mut);background:var(--card);cursor:pointer;transition:.15s}
-  .drop.over{border-color:var(--red);background:#fdf2f4;color:var(--red)}
+  .drop{border:2px dashed #3a3a43;border-radius:var(--r);padding:26px;text-align:center;color:var(--mut);background:var(--card);cursor:pointer;transition:.15s}
+  .drop.over{border-color:var(--red);background:#22101a;color:#ff8a96}
   .drop b{color:var(--tx)}
   .prog{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px}
   .bar{height:6px;background:var(--ln);border-radius:9px;overflow:hidden;margin-top:8px}
@@ -60,7 +62,7 @@
   .tool{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .tool h2{font-size:18px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-  .ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e7e5e4;cursor:pointer;user-select:none}
+  .ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#1c1c21;cursor:pointer;user-select:none}
   .ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
   .ph.sel{outline:3px solid var(--sel);outline-offset:-3px}
   .ph .ck{position:absolute;top:7px;left:7px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);display:grid;place-items:center;color:#fff;font-size:13px}
@@ -68,7 +70,7 @@
   .ph .tags{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;background:linear-gradient(transparent,rgba(0,0,0,.6));display:flex;gap:4px;flex-wrap:wrap}
   .ph .tags span{font-size:11px;background:rgba(255,255,255,.9);color:#000;padding:1px 6px;border-radius:9px}
   .empty{color:var(--mut);padding:40px;text-align:center;background:var(--card);border-radius:var(--r);border:1px solid var(--ln)}
-  .abar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ac);color:var(--acTx);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:30;max-width:calc(100vw - 24px)}
+  .abar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ac);border:1px solid var(--ln);color:var(--acTx);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:30;max-width:calc(100vw - 24px)}
   .abar select{width:auto;min-width:160px;padding:7px 10px}
   .abar .cnt{font-weight:600;padding:0 6px}
 
@@ -78,7 +80,7 @@
   .ghead h2{font-size:26px}
   .ghead p{color:var(--mut)}
   .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-  .gph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e7e5e4;cursor:zoom-in}
+  .gph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#1c1c21;cursor:zoom-in}
   .gph img{width:100%;height:100%;object-fit:cover;display:block}
   .gph .dl{position:absolute;right:8px;bottom:8px;opacity:0;transition:.15s;background:rgba(255,255,255,.95);padding:7px 11px;font-size:13px}
   .gph:hover .dl{opacity:1}
@@ -180,7 +182,7 @@ async function iniciarGaleria(tk){
   $app.innerHTML = `
     <div class="gwrap">
       <div class="ghead">
-        <div><img src="logo-claro.svg" alt="iMarcas" style="height:28px;display:block;margin-bottom:14px"><p>${esc(CONFIG.TITULO)}</p><h2>Fotos de ${esc(data.nome)}</h2>
+        <div><img src="../assets/logo.svg" alt="iMarcas" style="height:28px;display:block;margin-bottom:14px"><p>${esc(CONFIG.TITULO)}</p><h2>Fotos de ${esc(data.nome)}</h2>
         <p>${fotos.length} foto${fotos.length===1?'':'s'} em alta resolução</p></div>
         ${fotos.length ? `<button class="pri" id="zipBtn">Baixar todas (.zip)</button>` : ''}
       </div>
@@ -291,7 +293,7 @@ async function iniciarAdmin(){
 function telaLogin(){
   $app.innerHTML = `
     <form class="login" id="lf">
-      <img src="logo-claro.svg" alt="iMarcas" style="height:30px;align-self:flex-start;margin-bottom:6px">
+      <img src="../assets/logo.svg" alt="iMarcas" style="height:30px;align-self:flex-start;margin-bottom:6px">
       <h2>Fotos</h2>
       <p style="color:var(--mut);font-size:14px">Acesso do administrador</p>
       <input type="email" id="le" placeholder="E-mail" required autocomplete="username">
@@ -338,7 +340,7 @@ function telaAdmin(){
     <div class="abar hide" id="abar">
       <span class="cnt" id="abCnt"></span>
       <select id="abSel"></select>
-      <button class="sm pri" id="abAdd" style="background:#fff;color:#000">Marcar pessoa</button>
+      <button class="sm pri" id="abAdd" style="background:var(--red);color:#fff">Marcar pessoa</button>
       <button class="sm hide" id="abRem">Tirar desta pessoa</button>
       <button class="sm dan" id="abDel">Excluir</button>
       <button class="sm" id="abX">✕</button>
