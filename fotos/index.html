@@ -291,7 +291,8 @@ async function iniciarAdmin(){
 function telaLogin(){
   $app.innerHTML = `
     <form class="login" id="lf">
-      <h2>${esc(CONFIG.TITULO)}</h2>
+      <img src="logo-claro.svg" alt="iMarcas" style="height:30px;align-self:flex-start;margin-bottom:6px">
+      <h2>Fotos</h2>
       <p style="color:var(--mut);font-size:14px">Acesso do administrador</p>
       <input type="email" id="le" placeholder="E-mail" required autocomplete="username">
       <input type="password" id="ls" placeholder="Senha" required autocomplete="current-password">
